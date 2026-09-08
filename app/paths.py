@@ -67,6 +67,23 @@ def client_channel() -> str:
     return "store" if is_store_build() else "desktop"
 
 
+def windows_edition() -> str:
+    """"11" on Windows 11, "10" on Windows 10, "" anywhere else (or if detection
+    fails). Callers use it to gate Windows-11-only behavior.
+
+    The build number is the only reliable signal: platform.release() reports "10"
+    for Windows 11 on several Python builds, since the two share one release
+    family. Windows 11 starts at build 22000.
+    """
+    if sys.platform != "win32":
+        return ""
+    try:
+        build = sys.getwindowsversion().build
+    except Exception:
+        return ""
+    return "11" if build >= 22000 else "10"
+
+
 def user_data_dir() -> str:
     """User-writable root. Frozen: %APPDATA%\\Voxis (Windows) / $XDG_CONFIG_HOME
     (Linux/other); source: repo root (dev workflow unchanged on every platform)."""

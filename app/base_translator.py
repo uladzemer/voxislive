@@ -59,6 +59,17 @@ class _Rotate(Exception):
         self.heal = heal
 
 
+class _WatchdogExhausted(Exception):
+    """The no-output self-heal budget is spent and the stream is STILL producing
+    nothing. Raised by the sender so _main abandons this engine at once (via
+    _give_up) instead of leaving the session "connected" but permanently mute.
+
+    Deliberately NOT a transient error: cycling it through the backoff/retry
+    counter would reconnect up to MAX_TRANSIENT_FAILURES times into a session we
+    already know is output-dead, delaying the substitute engine by a minute or
+    more. It is also not terminal-by-phrase, hence a type of its own."""
+
+
 # HTTP-style status codes that mean "retrying with the same key cannot succeed".
 # 429 is deliberately absent: a bare rate-limit is transient and recovers with
 # backoff (genuine quota exhaustion is caught by the per-engine phrase markers).
@@ -409,6 +420,14 @@ class BaseTranslator(threading.Thread):
                 continue
             except (asyncio.CancelledError, GeneratorExit):
                 raise
+            except _WatchdogExhausted as e:
+                # Self-heal budget spent on a stream that never produced output:
+                # abandon this engine immediately, no backoff/retry counting.
+                self._ready.clear()
+                if self._stopping.is_set():
+                    break
+                self._give_up(e)
+                break
             except Exception as e:
                 self._ready.clear()
                 if self._stopping.is_set():
@@ -558,12 +577,17 @@ class BaseTranslator(threading.Thread):
                 elif not self._no_output_warned:
                     self._no_output_warned = True
                     self.on_status(t("st_no_output_warning"))
-                if (stalled >= self.NO_OUTPUT_ROTATE_SECONDS
-                        and self._watchdog_rotations < self.WATCHDOG_ROTATE_MAX):
-                    self._watchdog_rotations += 1
-                    self.on_status(t("st_noout_reconnect", name=self.name,
-                                     s=int(self.NO_OUTPUT_ROTATE_SECONDS)))
-                    raise _Rotate(heal=True)
+                if stalled >= self.NO_OUTPUT_ROTATE_SECONDS:
+                    if self._watchdog_rotations < self.WATCHDOG_ROTATE_MAX:
+                        self._watchdog_rotations += 1
+                        self.on_status(t("st_noout_reconnect", name=self.name,
+                                         s=int(self.NO_OUTPUT_ROTATE_SECONDS)))
+                        raise _Rotate(heal=True)
+                    # Budget spent and STILL no output: reconnecting again would
+                    # only re-enter the same dead session. Give up on this engine
+                    # so a substitute can take over (or the user sees one honest
+                    # status) instead of sitting "connected" and mute forever.
+                    raise _WatchdogExhausted(t("st_no_output_warning"))
             # Voice watchdog: translated TEXT is flowing (recently) but translated
             # AUDIO is absent — subtitles with no voice. Gated on recent text so a
             # normal end-of-speech (audio + text stop together) never trips it, and

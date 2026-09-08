@@ -28,7 +28,15 @@ _SUBS = [
     (re.compile(r"(?:Bearer\s+)?eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*"), "[REDACTED_JWT]"),
     (re.compile(r"AIza[0-9A-Za-z_\-]{35}"), "[REDACTED_KEY]"),
     (re.compile(r"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b"), "[REDACTED_KEY]"),
-    (re.compile(r"(?i)(?:api[_-]?key|secret|token)\s*[:=]\s*[\"']?[A-Za-z0-9_\-]{16,}"), "[REDACTED_SECRET]"),
+    # Labeled secret. The separator is ':'/'=' OR the word "is" (people write
+    # "my api key is sk-..." in free-text reports far more often than "key:").
+    # \b...\b keeps "is" a WORD: "apikeyisnotarealkey…" must not read as a
+    # separator and lose the (harmless) text to a redaction. "is:" / "is=" is
+    # accepted too ("the key is: X").
+    (re.compile(r"(?i)(?:api[_-]?key|api\s+key|secret|token)\s*"
+                r"(?:[:=]|\bis\b\s*[:=]?)\s*[\"']?[A-Za-z0-9_\-]{16,}"), "[REDACTED_SECRET]"),
+    # Bare DashScope/Qwen-style key pasted with no label at all.
+    (re.compile(r"\bsk-[A-Za-z0-9_\-]{20,}"), "[REDACTED_KEY]"),
     (re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"), "[REDACTED_EMAIL]"),
 ]
 

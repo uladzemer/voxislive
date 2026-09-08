@@ -290,6 +290,27 @@ def resolve_name(index: int | None, kind: str) -> str:
     return info["name"]
 
 
+def _with_default_fallback(build, device: int | None, kind: str) -> None:
+    """Run `build(device)`; on a PortAudioError retry once with device=None.
+
+    A saved device index goes stale the moment the user unplugs the headset (or
+    the enumeration shifts underneath it), and every query on that index —
+    device_rate, sd.query_devices — raises just as the stream open would. Rather
+    than fail the whole session while the OS still has a working default, build
+    once more against it. Only PortAudioError is caught: a ValueError (e.g. an
+    unusable channel count) is a real configuration bug and must surface.
+    """
+    try:
+        build(device)
+        return
+    except sd.PortAudioError:
+        if device is None:
+            raise  # already the default — there is nothing left to fall back to
+    _log.warning("audio: %s device %s unavailable — falling back to the system "
+                 "default", kind, device)
+    build(None)
+
+
 def device_rate(index: int | None, kind: str) -> int:
     info = sd.query_devices(index if index is not None else sd.default.device[0 if kind == "input" else 1])
     rate = int(info["default_samplerate"])
@@ -391,6 +412,11 @@ class Capture:
 
     def __init__(self, device: int | None, on_chunk, block_ms: int = 20,
                  stereo: bool = False):
+        _with_default_fallback(
+            lambda dev: self._build(dev, on_chunk, block_ms, stereo),
+            device, "input")
+
+    def _build(self, device, on_chunk, block_ms, stereo) -> None:
         self.rate = device_rate(device, "input")
         info = sd.query_devices(device if device is not None else sd.default.device[0])
         channels = min(2, info["max_input_channels"])
@@ -787,9 +813,21 @@ class Player:
 
     def __init__(self, device: int | None, tts_in_rate: int = 24000, channels: int = 2,
                  max_ambient_delay_ms: float = 400.0, tts_enhance=None):
+        _with_default_fallback(lambda dev: self._build(
+            dev, tts_in_rate, channels, max_ambient_delay_ms, tts_enhance),
+            device, "output")
+
+    def _build(self, device, tts_in_rate, channels, max_ambient_delay_ms,
+               tts_enhance) -> None:
         self.rate = device_rate(device, "output")
         self.channels = channels
+        # Applied ONCE, in the mix stage (_mix_to_stereo/place_center), so the
+        # slider is linear: the feed path must NOT scale the samples too or the
+        # user hears gain² (50% → -12 dB instead of -6 dB).
         self.tts_gain = 1.0
+        # Set by stop(); the Linux ring-health watcher polls it so the thread dies
+        # with the session instead of leaking one per Player.
+        self._stopped = threading.Event()
         # The user's system volume, mirrored onto our output. Only ever moved off
         # 1.0 in vbcable mode, where Windows' default endpoint is the cable and the
         # volume keys therefore no longer reach what the user is hearing.
@@ -937,12 +975,15 @@ class Player:
         realtime-safety violation. Logs only on a change, so a healthy stream
         stays silent. Not wired on Windows: no underrun pattern has ever been
         observed there and an always-on background thread + log spam would be
-        pure downside for zero benefit."""
+        pure downside for zero benefit.
+
+        Stops with the Player: the loop waits on `_stopped`, which stop() sets, so
+        a new session's Player does not leave the previous one's watcher (and the
+        dead ring it holds) alive for the life of the process."""
         last = {"under": 0, "over": 0}
 
         def _poll():
-            while True:
-                threading.Event().wait(2.0)
+            while not self._stopped.wait(2.0):
                 u, o = self.tts.underruns, self.tts.overflows
                 if u != last["under"] or o != last["over"]:
                     _log.warning(
@@ -1027,14 +1068,19 @@ class Player:
             # broken by it.
             if self._tts_enhance is not None:
                 x = np.asarray(self._tts_enhance(x, self._tts_in_rate), dtype=np.float32)
-            if self.tts_gain != 1.0:
-                x = x * self.tts_gain
+            # NB: tts_gain is deliberately NOT applied here. It belongs to the
+            # output/mix stage alone (place_center in _mix_to_stereo), which runs
+            # continuously and therefore tracks the volume slider live; applying it
+            # here as well squared it, so 50% played at 25% loudness.
             self.tts.push(self._tts_resample(x))
 
     def start(self):
         self.stream.start()
 
     def stop(self):
+        # Release the ring-health watcher first: it must not outlive the session
+        # (one leaked thread per Player otherwise, see _watch_ring_health).
+        self._stopped.set()
         self.stream.stop()
         self.stream.close()
 
