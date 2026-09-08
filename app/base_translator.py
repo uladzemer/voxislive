@@ -59,6 +59,17 @@ class _Rotate(Exception):
         self.heal = heal
 
 
+class _WatchdogExhausted(Exception):
+    """Raised by the sender when the no-output self-heal budget
+    (WATCHDOG_ROTATE_MAX) is spent and translated output is still absent.
+
+    Before this existed, an exhausted budget just stopped rotating: the
+    session sat "connected" but silently dead until the user noticed and
+    restarted it by hand. _main routes this through _give_up/on_fatal exactly
+    like a terminal error, so a paid session gets the Gemini failover and an
+    in-progress free/taste session gets a shot at the cascade rescue."""
+
+
 # HTTP-style status codes that mean "retrying with the same key cannot succeed".
 # 429 is deliberately absent: a bare rate-limit is transient and recovers with
 # backoff (genuine quota exhaustion is caught by the per-engine phrase markers).
@@ -413,6 +424,14 @@ class BaseTranslator(threading.Thread):
                 self._ready.clear()
                 if self._stopping.is_set():
                     break
+                # No-output self-heal budget exhausted and still silent: another
+                # rotation would only repeat the reconnect that already failed
+                # WATCHDOG_ROTATE_MAX times. Give up immediately, same as a
+                # terminal error, instead of feeding it through backoff/transient
+                # failure counting.
+                if isinstance(e, _WatchdogExhausted):
+                    self._give_up(e)
+                    break
                 # Terminal (auth/permission/quota/4xx): retrying with the same key
                 # cannot succeed — give up and let a substitute engine step in.
                 if self._is_terminal(e):
@@ -558,12 +577,19 @@ class BaseTranslator(threading.Thread):
                 elif not self._no_output_warned:
                     self._no_output_warned = True
                     self.on_status(t("st_no_output_warning"))
-                if (stalled >= self.NO_OUTPUT_ROTATE_SECONDS
-                        and self._watchdog_rotations < self.WATCHDOG_ROTATE_MAX):
-                    self._watchdog_rotations += 1
-                    self.on_status(t("st_noout_reconnect", name=self.name,
-                                     s=int(self.NO_OUTPUT_ROTATE_SECONDS)))
-                    raise _Rotate(heal=True)
+                if stalled >= self.NO_OUTPUT_ROTATE_SECONDS:
+                    if self._watchdog_rotations < self.WATCHDOG_ROTATE_MAX:
+                        self._watchdog_rotations += 1
+                        self.on_status(t("st_noout_reconnect", name=self.name,
+                                         s=int(self.NO_OUTPUT_ROTATE_SECONDS)))
+                        raise _Rotate(heal=True)
+                    # Self-heal budget spent and the stream is still silent — a
+                    # fresh reconnect would just repeat what already failed 3
+                    # times. Escalate to give-up instead of looping in place.
+                    raise _WatchdogExhausted(
+                        f"no output {stalled:.0f}s after last input, "
+                        f"{self._watchdog_rotations}/{self.WATCHDOG_ROTATE_MAX} "
+                        "self-heal rotations exhausted")
             # Voice watchdog: translated TEXT is flowing (recently) but translated
             # AUDIO is absent — subtitles with no voice. Gated on recent text so a
             # normal end-of-speech (audio + text stop together) never trips it, and

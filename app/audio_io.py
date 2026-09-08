@@ -865,6 +865,8 @@ class Player:
         # across both channels so the phantom-center image cannot shift on
         # transients (no inter-channel drift).
         self._limiter = LookaheadLimiter(self.rate, ceiling=0.97)
+        # Set by stop(); ends the optional ring-health watcher thread.
+        self._health_stop = threading.Event()
 
         def _cb(outdata, frames, time_info, status):
             # Snapshot scalar controls once so a concurrent setter cannot change
@@ -937,12 +939,15 @@ class Player:
         realtime-safety violation. Logs only on a change, so a healthy stream
         stays silent. Not wired on Windows: no underrun pattern has ever been
         observed there and an always-on background thread + log spam would be
-        pure downside for zero benefit."""
+        pure downside for zero benefit.
+
+        The loop exits on _health_stop, which stop() sets. It used to be a bare
+        `while True`, so every session start leaked one more thread -- each still
+        holding a reference to its dead Player's ring."""
         last = {"under": 0, "over": 0}
 
         def _poll():
-            while True:
-                threading.Event().wait(2.0)
+            while not self._health_stop.wait(2.0):
                 u, o = self.tts.underruns, self.tts.overflows
                 if u != last["under"] or o != last["over"]:
                     _log.warning(
@@ -1027,14 +1032,19 @@ class Player:
             # broken by it.
             if self._tts_enhance is not None:
                 x = np.asarray(self._tts_enhance(x, self._tts_in_rate), dtype=np.float32)
-            if self.tts_gain != 1.0:
-                x = x * self.tts_gain
+            # NB: tts_gain is deliberately NOT applied here. The output callback
+            # already applies it (_mix_to_stereo -> place_center), so scaling at
+            # feed time too squared the user's volume slider: 50% played at
+            # -12 dB instead of -6 dB.
             self.tts.push(self._tts_resample(x))
 
     def start(self):
         self.stream.start()
 
     def stop(self):
+        # Release the health watcher before the stream so a wedged PortAudio
+        # close cannot strand the thread (and its ring reference) either.
+        self._health_stop.set()
         self.stream.stop()
         self.stream.close()
 
