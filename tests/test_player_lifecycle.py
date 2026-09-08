@@ -8,7 +8,8 @@ displayed percentage. Neither has a natural assertion point in integration
 tests, so these pin the mechanism directly.
 """
 import threading
-from unittest.mock import MagicMock, patch
+import time
+from unittest.mock import MagicMock
 
 import numpy as np
 import pytest
@@ -43,28 +44,23 @@ def player(monkeypatch):
     p._health_stop.set()
 
 
-def test_stop_releases_the_ring_health_watcher(player, monkeypatch):
-    """stop() must signal _health_stop so _watch_ring_health's poll loop can
-    exit — before this fix the loop was a bare `while True` with no exit,
-    so every session start leaked one more thread forever."""
-    # Force the watcher onto a short poll interval so the test doesn't wait
-    # on the real 2-second cadence; the loop body itself is untouched.
-    released = threading.Event()
-
-    def _poll():
-        while not player._health_stop.wait(0.05):
-            pass
-        released.set()
-
-    watcher = threading.Thread(target=_poll, daemon=True, name="tts-ring-health-test")
-    watcher.start()
-    assert not released.is_set()
+def test_stop_releases_the_real_ring_health_watcher(player):
+    """stop() must signal _health_stop so the REAL _watch_ring_health poll
+    loop exits — before this fix the loop was a bare `while True` with no
+    exit, so every session start leaked one more thread forever. Calls the
+    actual method (not a stand-in) so a regression to the old `while True`,
+    or to a different/renamed stop signal, would make this test hang/fail."""
+    player._watch_ring_health()  # normally gated to Linux in __init__; call directly
+    # _health_stop.wait(2.0) is the real poll cadence -- give it real margin.
+    time.sleep(0.05)  # let the thread actually start and enter its first wait
 
     player.stop()
 
-    watcher.join(timeout=2)
-    assert released.is_set(), "the watcher thread did not exit after stop()"
-    assert not watcher.is_alive()
+    deadline = time.monotonic() + 3.0
+    watcher = next((t for t in threading.enumerate() if t.name == "tts-ring-health"), None)
+    assert watcher is not None, "the watcher thread was not started"
+    watcher.join(timeout=max(0.1, deadline - time.monotonic()))
+    assert not watcher.is_alive(), "the watcher thread did not exit after stop()"
 
 
 def test_health_stop_event_exists_and_is_unset_initially(player):

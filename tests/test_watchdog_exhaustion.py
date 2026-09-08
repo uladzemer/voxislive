@@ -58,13 +58,50 @@ def test_watchdog_rotates_up_to_the_budget_then_escalates():
         asyncio.run(d._sender(conn=None, started=started))
 
 
-def test_watchdog_exhaustion_routes_through_give_up():
-    """_main's handler must treat _WatchdogExhausted like a terminal error:
-    give up immediately rather than counting it as a transient failure."""
+def test_give_up_stays_silent_when_on_fatal_handles_it():
+    """_give_up in isolation: a successful substitution must not show the
+    user a connection error. (Does not exercise _main's routing — see
+    test_main_routes_watchdog_exhaustion_through_give_up for that.)"""
     statuses = []
     d = _Dummy(statuses.append, on_fatal=lambda e: True)
     d._give_up(_WatchdogExhausted("no output 30s after last input, 3/3 rotations"))
     # on_fatal handled it (substitute engine took over) — no status shown.
+    assert statuses == []
+
+
+class _WatchdogExhaustedOnFirstSession(_Dummy):
+    """Real _main() drive: _run_session raises _WatchdogExhausted immediately,
+    as if _sender had hit it. Pins that _main's exception handler recognizes
+    the type and routes it through _give_up on the FIRST failure — not after
+    MAX_TRANSIENT_FAILURES retries, which is what a regression to generic
+    exception handling would produce instead."""
+
+    async def _run_session(self):
+        raise _WatchdogExhausted("no output 30s after last input, 3/3 rotations")
+
+
+def test_main_routes_watchdog_exhaustion_through_give_up():
+    statuses = []
+    fatal_calls = []
+
+    def on_fatal(e):
+        fatal_calls.append(e)
+        return True  # substitution "succeeds" — _main must stop looping
+
+    d = _WatchdogExhaustedOnFirstSession(statuses.append, on_fatal=on_fatal)
+    d._loop = asyncio.new_event_loop()
+    asyncio.set_event_loop(d._loop)
+    d._queue = asyncio.Queue()
+    try:
+        d._loop.run_until_complete(
+            asyncio.wait_for(d._main(), timeout=5))
+    finally:
+        d._loop.close()
+
+    assert len(fatal_calls) == 1
+    assert isinstance(fatal_calls[0], _WatchdogExhausted)
+    # on_fatal handled it — no generic "connection error" status, and _main
+    # must not have treated this as a transient failure worth retrying.
     assert statuses == []
 
 
