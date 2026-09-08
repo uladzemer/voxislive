@@ -37,6 +37,12 @@ class _FakeStream:
 def player(monkeypatch):
     monkeypatch.setattr(audio_io, "device_rate", lambda device, kind: 48000)
     monkeypatch.setattr(audio_io.sd, "OutputStream", _FakeStream)
+    # __init__ only auto-starts the ring-health watcher on Linux. Pin the
+    # platform so the fixture behaves identically everywhere -- otherwise a
+    # test that also calls _watch_ring_health() directly would spawn a SECOND
+    # same-named thread on a real Linux runner, and threading.enumerate()
+    # lookups by name could pick up either one.
+    monkeypatch.setattr(audio_io.sys, "platform", "win32")
     p = audio_io.Player(device=None)
     yield p
     # Always release the watcher thread even if a test forgets, so a failure
@@ -50,15 +56,22 @@ def test_stop_releases_the_real_ring_health_watcher(player):
     exit, so every session start leaked one more thread forever. Calls the
     actual method (not a stand-in) so a regression to the old `while True`,
     or to a different/renamed stop signal, would make this test hang/fail."""
+    before = {t.ident for t in threading.enumerate()}
     player._watch_ring_health()  # normally gated to Linux in __init__; call directly
     # _health_stop.wait(2.0) is the real poll cadence -- give it real margin.
     time.sleep(0.05)  # let the thread actually start and enter its first wait
+    # Identify the watcher by which thread newly appeared, not by name alone --
+    # the fixture pins platform to "win32" so __init__ never starts one of its
+    # own, but naming this way instead of matching one candidate keeps the
+    # test correct even if that assumption ever changes.
+    started = [t for t in threading.enumerate()
+              if t.ident not in before and t.name == "tts-ring-health"]
+    assert len(started) == 1, "expected exactly one new tts-ring-health thread"
+    watcher = started[0]
 
     player.stop()
 
     deadline = time.monotonic() + 3.0
-    watcher = next((t for t in threading.enumerate() if t.name == "tts-ring-health"), None)
-    assert watcher is not None, "the watcher thread was not started"
     watcher.join(timeout=max(0.1, deadline - time.monotonic()))
     assert not watcher.is_alive(), "the watcher thread did not exit after stop()"
 

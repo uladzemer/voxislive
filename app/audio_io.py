@@ -395,12 +395,15 @@ class Capture:
         # opening its stream) is where PortAudio actually raises, so the whole
         # resolve-and-open sequence needs the same device=None fallback, not just
         # the final InputStream() call -- a stale index never reaches that call.
+        # Keep the originally-requested index for logging even after `device`
+        # is reassigned below, so a later open-time failure still names it.
+        requested_device = device
         try:
             self.rate = device_rate(device, "input")
             info = sd.query_devices(device if device is not None else sd.default.device[0])
         except sd.PortAudioError:
             _log.warning("audio: capture device %r unavailable, falling back to "
-                        "system default", device)
+                        "system default", requested_device)
             device = None
             self.rate = device_rate(device, "input")
             info = sd.query_devices(sd.default.device[0])
@@ -447,7 +450,7 @@ class Capture:
             # this call (a narrower race than the stale-index case already
             # handled above). Same fallback, so the session still starts.
             _log.warning("audio: capture device %r failed to open, falling back "
-                        "to system default", device)
+                        "to system default", requested_device)
             self.stream = sd.InputStream(
                 device=None,
                 samplerate=self.rate,
@@ -817,11 +820,14 @@ class Player:
         # Hot-unplug / stale device index: device_rate() queries the vanished
         # device and is where PortAudio actually raises for a stale index -- a
         # stale index never reaches the InputStream/OutputStream call below.
+        # Keep the originally-requested index for logging even after `device`
+        # is reassigned below, so a later open-time failure still names it.
+        requested_device = device
         try:
             self.rate = device_rate(device, "output")
         except sd.PortAudioError:
             _log.warning("audio: output device %r unavailable, falling back to "
-                        "system default", device)
+                        "system default", requested_device)
             device = None
             self.rate = device_rate(device, "output")
         self.channels = channels
@@ -969,7 +975,7 @@ class Player:
             # this call (a narrower race than the stale-index case already
             # handled above). Same fallback, so the session still starts.
             _log.warning("audio: output device %r failed to open, falling back "
-                        "to system default", device)
+                        "to system default", requested_device)
             self.stream = sd.OutputStream(
                 device=None,
                 samplerate=self.rate,
