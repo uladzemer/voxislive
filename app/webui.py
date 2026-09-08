@@ -929,7 +929,7 @@ class Bridge:
         """Fixed allowlist of non-identifying technical context. Never dumps
         config.json or env — only these keys, scrubbed again before send."""
         import platform
-        from .paths import client_channel
+        from .paths import client_channel, windows_edition
         cfg = self.cfg
         # Engine + model of the LIVE session (not the config selector) — the field
         # that actually answers "was this a Gemini or a Qwen-beta session?". Falls
@@ -953,7 +953,10 @@ class Bridge:
             "app_version": APP_VERSION,
             "channel": client_channel(),
             "official": IS_OFFICIAL_RELEASE,
-            "os": "%s %s" % (platform.system(), platform.release()),
+            # platform.release() misreports Windows 11 as "10" on some Python
+            # builds (10 and 11 share the same release() family); prefer the
+            # build-number-derived edition when available (Windows only).
+            "os": "%s %s" % (platform.system(), windows_edition() or platform.release()),
             "os_build": platform.version(),
             "arch": platform.machine(),
             "mode": getattr(self.controller, "mode", None) or "idle",

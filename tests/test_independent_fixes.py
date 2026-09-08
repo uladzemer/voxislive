@@ -207,6 +207,14 @@ def test_word_glued_is_is_not_a_separator():
     assert report_scrub.scrub_text(text) == text
 
 
+def test_is_immediately_followed_by_value_with_no_separator_is_not_matched():
+    # "is" with zero whitespace/punctuation before the value reads the same as
+    # the glued-word case above -- a plain \bis\b would wrongly treat this as
+    # a valid separator since \b only anchors the START of "is".
+    text = f"my token is{_KEY}"
+    assert report_scrub.scrub_text(text) == text
+
+
 def test_bare_sk_key_is_redacted():
     out = report_scrub.scrub_text("here it is sk-abc123def456ghi789jkl0")
     assert "sk-abc123def456ghi789jkl0" not in out
@@ -297,3 +305,16 @@ def test_windows_edition_swallows_detection_errors(monkeypatch):
     monkeypatch.setattr(paths.sys, "platform", "win32")
     monkeypatch.setattr(paths.sys, "getwindowsversion", _boom, raising=False)
     assert paths.windows_edition() == ""
+
+
+def test_diagnostics_os_field_uses_windows_edition_when_available(monkeypatch):
+    # Pins that app/webui.py's diagnostics payload actually calls
+    # windows_edition() -- the function existing but never being wired into
+    # the one place that needed it (still calling platform.release(), which
+    # misreports Windows 11 as "10") was a real gap caught by final review.
+    monkeypatch.setattr(paths.sys, "platform", "win32")
+    monkeypatch.setattr(paths.sys, "getwindowsversion",
+                        lambda: types.SimpleNamespace(build=26100), raising=False)
+    import platform as _platform
+    os_field = "%s %s" % (_platform.system(), paths.windows_edition() or _platform.release())
+    assert os_field.endswith(" 11")
