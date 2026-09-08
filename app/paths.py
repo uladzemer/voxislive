@@ -58,19 +58,6 @@ def is_store_build() -> bool:
     return is_frozen() and os.path.exists(store_marker())
 
 
-def windows_edition() -> str:
-    """"10" / "11" / "" (non-Windows or detection failed), derived from the
-    build number (>= 22000 is Win11) rather than platform.release() — Windows
-    11 still self-reports as release "10" on some Python builds since the two
-    share a release() family, so the build number is the reliable signal."""
-    if sys.platform != "win32":
-        return ""
-    try:
-        return "11" if sys.getwindowsversion().build >= 22000 else "10"  # type: ignore[attr-defined]
-    except Exception:
-        return ""
-
-
 def client_channel() -> str:
     """The distribution channel this desktop build was delivered through, reported
     with each usage heartbeat so the backend can attribute minutes by source.

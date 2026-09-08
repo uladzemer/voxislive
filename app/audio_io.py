@@ -391,22 +391,8 @@ class Capture:
 
     def __init__(self, device: int | None, on_chunk, block_ms: int = 20,
                  stereo: bool = False):
-        # Hot-unplug / stale device index: querying the vanished device (not just
-        # opening its stream) is where PortAudio actually raises, so the whole
-        # resolve-and-open sequence needs the same device=None fallback, not just
-        # the final InputStream() call -- a stale index never reaches that call.
-        # Keep the originally-requested index for logging even after `device`
-        # is reassigned below, so a later open-time failure still names it.
-        requested_device = device
-        try:
-            self.rate = device_rate(device, "input")
-            info = sd.query_devices(device if device is not None else sd.default.device[0])
-        except sd.PortAudioError:
-            _log.warning("audio: capture device %r unavailable, falling back to "
-                        "system default", requested_device)
-            device = None
-            self.rate = device_rate(device, "input")
-            info = sd.query_devices(sd.default.device[0])
+        self.rate = device_rate(device, "input")
+        info = sd.query_devices(device if device is not None else sd.default.device[0])
         channels = min(2, info["max_input_channels"])
         self.stereo = stereo and channels >= 2
         blocksize = int(self.rate * block_ms / 1000)
@@ -435,31 +421,15 @@ class Capture:
             self._queue.append(data)
             self._has_data.set()
 
-        try:
-            self.stream = sd.InputStream(
-                device=device,
-                samplerate=self.rate,
-                channels=channels,
-                dtype="float32",
-                blocksize=blocksize,
-                latency=LATENCY,
-                callback=_cb,
-            )
-        except sd.PortAudioError:
-            # Defense-in-depth: the device vanished between the query above and
-            # this call (a narrower race than the stale-index case already
-            # handled above). Same fallback, so the session still starts.
-            _log.warning("audio: capture device %r failed to open, falling back "
-                        "to system default", requested_device)
-            self.stream = sd.InputStream(
-                device=None,
-                samplerate=self.rate,
-                channels=channels,
-                dtype="float32",
-                blocksize=blocksize,
-                latency=LATENCY,
-                callback=_cb,
-            )
+        self.stream = sd.InputStream(
+            device=device,
+            samplerate=self.rate,
+            channels=channels,
+            dtype="float32",
+            blocksize=blocksize,
+            latency=LATENCY,
+            callback=_cb,
+        )
 
     @property
     def failed(self) -> bool:
@@ -817,19 +787,7 @@ class Player:
 
     def __init__(self, device: int | None, tts_in_rate: int = 24000, channels: int = 2,
                  max_ambient_delay_ms: float = 400.0, tts_enhance=None):
-        # Hot-unplug / stale device index: device_rate() queries the vanished
-        # device and is where PortAudio actually raises for a stale index -- a
-        # stale index never reaches the InputStream/OutputStream call below.
-        # Keep the originally-requested index for logging even after `device`
-        # is reassigned below, so a later open-time failure still names it.
-        requested_device = device
-        try:
-            self.rate = device_rate(device, "output")
-        except sd.PortAudioError:
-            _log.warning("audio: output device %r unavailable, falling back to "
-                        "system default", requested_device)
-            device = None
-            self.rate = device_rate(device, "output")
+        self.rate = device_rate(device, "output")
         self.channels = channels
         self.tts_gain = 1.0
         # The user's system volume, mirrored onto our output. Only ever moved off
@@ -907,8 +865,6 @@ class Player:
         # across both channels so the phantom-center image cannot shift on
         # transients (no inter-channel drift).
         self._limiter = LookaheadLimiter(self.rate, ceiling=0.97)
-        # Set by stop(); ends the optional ring-health watcher thread.
-        self._health_stop = threading.Event()
 
         def _cb(outdata, frames, time_info, status):
             # Snapshot scalar controls once so a concurrent setter cannot change
@@ -960,31 +916,15 @@ class Player:
             y = np.nan_to_num(y, nan=0.0, posinf=0.0, neginf=0.0)
             outdata[:] = y if self.channels == 2 else y.mean(axis=1, keepdims=True)
 
-        try:
-            self.stream = sd.OutputStream(
-                device=device,
-                samplerate=self.rate,
-                channels=channels,
-                dtype="float32",
-                blocksize=blocksize,
-                latency=LATENCY,
-                callback=_cb,
-            )
-        except sd.PortAudioError:
-            # Defense-in-depth: the device vanished between the query above and
-            # this call (a narrower race than the stale-index case already
-            # handled above). Same fallback, so the session still starts.
-            _log.warning("audio: output device %r failed to open, falling back "
-                        "to system default", requested_device)
-            self.stream = sd.OutputStream(
-                device=None,
-                samplerate=self.rate,
-                channels=channels,
-                dtype="float32",
-                blocksize=blocksize,
-                latency=LATENCY,
-                callback=_cb,
-            )
+        self.stream = sd.OutputStream(
+            device=device,
+            samplerate=self.rate,
+            channels=channels,
+            dtype="float32",
+            blocksize=blocksize,
+            latency=LATENCY,
+            callback=_cb,
+        )
         if sys.platform.startswith("linux"):
             self._watch_ring_health()
 
@@ -997,15 +937,12 @@ class Player:
         realtime-safety violation. Logs only on a change, so a healthy stream
         stays silent. Not wired on Windows: no underrun pattern has ever been
         observed there and an always-on background thread + log spam would be
-        pure downside for zero benefit.
-
-        The loop exits on _health_stop, which stop() sets. It used to be a bare
-        `while True`, so every session start leaked one more thread -- each still
-        holding a reference to its dead Player's ring."""
+        pure downside for zero benefit."""
         last = {"under": 0, "over": 0}
 
         def _poll():
-            while not self._health_stop.wait(2.0):
+            while True:
+                threading.Event().wait(2.0)
                 u, o = self.tts.underruns, self.tts.overflows
                 if u != last["under"] or o != last["over"]:
                     _log.warning(
@@ -1090,19 +1027,14 @@ class Player:
             # broken by it.
             if self._tts_enhance is not None:
                 x = np.asarray(self._tts_enhance(x, self._tts_in_rate), dtype=np.float32)
-            # NB: tts_gain is deliberately NOT applied here. The output callback
-            # already applies it (_mix_to_stereo -> place_center), so scaling at
-            # feed time too squared the user's volume slider: 50% played at
-            # -12 dB instead of -6 dB.
+            if self.tts_gain != 1.0:
+                x = x * self.tts_gain
             self.tts.push(self._tts_resample(x))
 
     def start(self):
         self.stream.start()
 
     def stop(self):
-        # Release the health watcher before the stream so a wedged PortAudio
-        # close cannot strand the thread (and its ring reference) either.
-        self._health_stop.set()
         self.stream.stop()
         self.stream.close()
 
