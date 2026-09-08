@@ -32,7 +32,7 @@ def refresh():
 
 # Each resampler instance carries streaming state (soxr's internal buffer or the
 # fallback's frac/last). It is single-producer by contract: only one thread may
-# call a given resampler. Voxis honors this — each pipeline owns its own
+# call a given resampler. Linguatide honors this — each pipeline owns its own
 # instance and feeds it from one callback/sink thread.
 try:
     import soxr
@@ -257,7 +257,7 @@ def list_device_names(kind: str, exclude_virtual: bool = True) -> list[str]:
 
 
 # Virtual-cable device-name fragments, best match first. Each pair is
-# (playback-side, recording-side): Voxis writes the translated voice to the
+# (playback-side, recording-side): Linguatide writes the translated voice to the
 # playback device; the meeting app records its mic from the recording one.
 _CABLE_CANDIDATES = (
     ("CABLE Input", "CABLE Output"),            # VB-CABLE (VB-Audio Virtual Cable)
@@ -322,7 +322,7 @@ def device_rate(index: int | None, kind: str) -> int:
         # realtime resample against the graph, which under a mismatched
         # quantum produces audible glitches on every new TTS chunk (confirmed
         # via pw-top: hardware sink QUANT=256@48000 with xruns accumulating,
-        # vs Voxis's own stream at QUANT=882@44100 -- see linux-real-desktop
+        # vs Linguatide's own stream at QUANT=882@44100 -- see linux-real-desktop
         # choppy-tts investigation, 2026-07-20). Ask PipeWire directly for
         # its real rate instead of trusting PortAudio's report; fall back to
         # the PortAudio value if pactl is unavailable or the query fails.

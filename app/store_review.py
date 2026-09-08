@@ -1,8 +1,8 @@
-"""Ask a Store customer to rate Voxis, at a moment the app has just earned it.
+"""Ask a Store customer to rate Linguatide, at a moment the app has just earned it.
 
 Why this exists: the Store surfaces a star rating **per market**, and only once a
 market has collected a handful of them — an app with two ratings spread across
-two countries shows stars in neither. Voxis ships with none, so the first few
+two countries shows stars in neither. Linguatide ships with none, so the first few
 ratings in a single market are worth more than the hundredth anywhere.
 
 Why a deep link rather than the in-app dialog: `StoreContext.RequestRateAndReview
@@ -35,7 +35,7 @@ def available() -> bool:
 
 
 def open_review_page() -> bool:
-    """Open the Store on Voxis's rating sheet. Best-effort: a missing Store app
+    """Open the Store on Linguatide's rating sheet. Best-effort: a missing Store app
     or a blocked protocol handler must not surface as an error to someone who was
     only being asked for a favour."""
     if not available():

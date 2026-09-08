@@ -4,7 +4,7 @@
 
 Self-exclude architecture (proved via linux/phase3_capture_poc.sh, 2026-07-19):
 capture the monitor of the system's REAL output sink as-is (everything a
-normal app plays there is fair game to translate); Voxis's own TTS is routed
+normal app plays there is fair game to translate); Linguatide's own TTS is routed
 to a SEPARATE, dedicated sink that this class never captures from -- so
 exclusion is structural (graph separation), not PID/energy-based. The
 dedicated-output-sink creation + forwarding to real hardware is a companion

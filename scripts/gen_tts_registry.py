@@ -7,7 +7,7 @@ non-commercial voice reaches a paying build, so this script proves all four
 and prints entries ready to paste.
 
 Each candidate is downloaded once, then gated:
-  1. LICENSE   - the MODEL_CARD must not be non-commercial. Voxis is a paid
+  1. LICENSE   - the MODEL_CARD must not be non-commercial. Linguatide is a paid
                  product; a CC BY-NC voice in the free tier is a legal defect,
                  not a quality one. Unknown licenses are reported, never
                  auto-accepted.
@@ -56,7 +56,7 @@ KNOWN_BLOCKED: dict[str, str] = {
         "RHVoice Natia: personal use only, barred for products",
 }
 
-# Ordered preference per Voxis target language. Later entries are fallbacks
+# Ordered preference per Linguatide target language. Later entries are fallbacks
 # used only when an earlier one fails a gate. Quality is 'medium' wherever
 # Piper publishes one -- 'low'/'x_low' sound thin and 'high' is slower on CPU
 # for no gain the free tier can spend.
@@ -79,9 +79,9 @@ CANDIDATES: dict[str, list[str]] = {
     "ml": ["ml_IN-meera-medium", "ml_IN-arjun-medium"],
     "ne": ["ne_NP-google-medium", "ne_NP-chitwan-medium"],
     "nl": ["nl_NL-pim-medium", "nl_NL-ronnie-medium", "nl_NL-alex-medium"],
-    "nb": ["no_NO-talesyntese-medium"],       # Voxis says nb, Piper says no_NO
+    "nb": ["no_NO-talesyntese-medium"],       # Linguatide says nb, Piper says no_NO
     "pl": ["pl_PL-gosia-medium", "pl_PL-darkman-medium"],
-    # pt-BR and pt-PT are separate Voxis targets; collapsing them to one voice
+    # pt-BR and pt-PT are separate Linguatide targets; collapsing them to one voice
     # would answer an explicit pt-PT pick with a Brazilian accent.
     "pt-BR": ["pt_BR-faber-medium", "pt_BR-cadu-medium", "pt_BR-jeff-medium"],
     "pt-PT": ["pt_PT-tugao-medium"],
@@ -147,7 +147,7 @@ PROBES: dict[str, str] = {
 }
 
 # Extra probes that answer a specific doubt rather than gating an entry.
-# zh-Hant is a distinct Voxis target but shares the zh key, so the Simplified
+# zh-Hant is a distinct Linguatide target but shares the zh key, so the Simplified
 # voice will be handed Traditional characters in production -- prove it copes.
 EXTRA_PROBES: dict[str, list[tuple[str, str]]] = {
     "zh": [("zh-Hant", "你好，這是一段簡短的中文語音測試。")],
@@ -419,7 +419,7 @@ def write_credits(path: str, cache: str, work: str) -> int:
 
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write("# Free-tier voice credits\n\n")
-        f.write("Voxis's free tier speaks with neural voices from the Piper "
+        f.write("Linguatide's free tier speaks with neural voices from the Piper "
                 "project, fetched on first use from the sherpa-onnx model "
                 "release. Each voice is used under the licence below; several "
                 "are Creative Commons Attribution licences, which is why this "
@@ -454,7 +454,7 @@ def main() -> int:
     args = ap.parse_args()
 
     if args.credits:
-        work = tempfile.mkdtemp(prefix="voxis-tts-credits-")
+        work = tempfile.mkdtemp(prefix="linguatide-tts-credits-")
         try:
             return write_credits(args.credits, args.cache, work)
         finally:
@@ -469,7 +469,7 @@ def main() -> int:
 
     langs = ([lang.strip() for lang in args.langs.split(",")] if args.langs
              else list(table))
-    work = tempfile.mkdtemp(prefix="voxis-tts-work-")
+    work = tempfile.mkdtemp(prefix="linguatide-tts-work-")
     accepted, rejected = {}, []
     try:
         for lang in langs:
@@ -519,7 +519,7 @@ def main() -> int:
     if review:
         _log("\n" + "-" * 72)
         _log("Speaks fine, but the model card states NO usable licence.")
-        _log("Voxis is a paid product: read the dataset URL before shipping.\n")
+        _log("Linguatide is a paid product: read the dataset URL before shipping.\n")
         for lang in sorted(review):
             r = review[lang]
             _log(f'  {lang:6} {r["asset"]:36} card="{r["license_value"][:22]}"'

@@ -1,4 +1,4 @@
-# Voxis Live
+# Linguatide Live
 
 **[English]** | **[Türkçe](README.tr.md)** | **[Deutsch](README.de.md)**
 
@@ -9,11 +9,11 @@
 
 > Real-time voice translation for Windows — translate any video, game, or meeting and hear it in your own language, live.
 >
-> Brand: **Voxis** · Site: **[voxislive.com](https://voxislive.com)**
+> Brand: **Linguatide** · Site: **[voxislive.com](https://voxislive.com)**
 
 <p align="center">
-  <img src="docs/images/screenshot-video-mode.png" width="49%" alt="Voxis translating a video live — source and translated captions side by side, 2.8s behind">
-  <img src="docs/images/screenshot-meeting-mode.png" width="49%" alt="Voxis two-way Meeting mode translating an English-Japanese call live">
+  <img src="docs/images/screenshot-video-mode.png" width="49%" alt="Linguatide translating a video live — source and translated captions side by side, 2.8s behind">
+  <img src="docs/images/screenshot-meeting-mode.png" width="49%" alt="Linguatide two-way Meeting mode translating an English-Japanese call live">
 </p>
 
 **📖 Guide:** [Developer / BYOK setup](docs/INSTALL_BYOK.md) — the end-user app ships via the **Microsoft Store**; setup docs live at [voxislive.com](https://voxislive.com).
@@ -25,9 +25,9 @@
 
 ## Overview
 
-Browser-tab dubbers can only translate audio playing inside one Chrome tab. Voxis reads **Windows system audio directly**, so it works on anything your PC plays — native games, desktop Zoom/Teams/Discord calls, any local video player — not just what's open in a browser tab.
+Browser-tab dubbers can only translate audio playing inside one Chrome tab. Linguatide reads **Windows system audio directly**, so it works on anything your PC plays — native games, desktop Zoom/Teams/Discord calls, any local video player — not just what's open in a browser tab.
 
-Voxis captures your Windows system audio (a video, a game, the other side of a call), streams it to Google's **Gemini Live** translation model, and plays back a spoken translation in your target language — while it is still being spoken.
+Linguatide captures your Windows system audio (a video, a game, the other side of a call), streams it to Google's **Gemini Live** translation model, and plays back a spoken translation in your target language — while it is still being spoken.
 
 It uses `gemini-3.5-live-translate-preview`, a **native simultaneous speech-to-speech** model: it translates continuously as the speaker talks and self-balances quality versus sync, staying a few seconds behind (the way a human simultaneous interpreter does). There is no separate speech-to-text → translate → text-to-speech chain; audio goes in, translated audio comes out.
 
@@ -49,7 +49,7 @@ Windows audio ──► Capture ──► Silero VAD gate ──► Gemini Live 
 ```
 
 - **Capture** — two paths:
-  - *Driverless* (default, no install): WASAPI process-exclude loopback (Windows 10 2004+) reads the system mix and excludes Voxis's own output, so it never re-translates its own voice. Other apps are ducked at the source via the Windows session-volume API.
+  - *Driverless* (default, no install): WASAPI process-exclude loopback (Windows 10 2004+) reads the system mix and excludes Linguatide's own output, so it never re-translates its own voice. Other apps are ducked at the source via the Windows session-volume API.
   - *VB-CABLE*: the audio is intercepted before the speakers, so the engine can apply real DSP — M/S center-suppression ducks the original dialogue while preserving stereo music, and a fractional delay line RTT-aligns the original with the translation.
 - **VAD gate** — Silero VAD v5 (ONNX, CPU) filters out music/noise so only speech reaches the cloud.
 - **Translation** — a `LiveTranslator` thread holds a Gemini Live WebSocket session and streams 16 kHz PCM in, 24 kHz translated audio out.
@@ -87,7 +87,7 @@ List your audio devices any time with `python -m app.audio_io`.
 
 ## Build flavors — `IS_OFFICIAL_RELEASE`
 
-Voxis ships in two flavors, selected at build time by `IS_OFFICIAL_RELEASE` (env var `VOXIS_OFFICIAL_RELEASE=1/0`, default `False`).
+Linguatide ships in two flavors, selected at build time by `IS_OFFICIAL_RELEASE` (env var `VOXIS_OFFICIAL_RELEASE=1/0`, default `False`).
 
 | | Official SaaS `.exe` (`True`) | Open-source / developer (`False`) |
 | --- | --- | --- |
@@ -99,7 +99,7 @@ Voxis ships in two flavors, selected at build time by `IS_OFFICIAL_RELEASE` (env
 
 `start.bat` leaves `VOXIS_OFFICIAL_RELEASE` unset, so a launch from source defaults to the BYOK / developer path (your own key — no server, no auth). The official SaaS `.exe` is produced separately by `release.py`, whose build step writes the `OFFICIAL` marker into the frozen bundle.
 
-**Network surface of the open-source build.** A frozen developer build carries no `OFFICIAL` marker, so it resolves to BYOK and never contacts Voxis services: registration, login, verification, quota, server session-key fetch, usage heartbeat, and telemetry are bypassed or hard-gated to local mock responses. Translation uses the Gemini Live WebSocket opened by your own key. On first use, optional local features can also download hash-verified model files from the `k2-fsa/sherpa-onnx` GitHub releases: the speaker-label model (~27 MB) and a local TTS voice (~60 MB per language). Those downloads contain no session audio or transcript data and are skipped when the assets are already bundled or cached. There is no in-app auto-updater (the official app updates through the Microsoft Store). The public repo is kept free of any closed-core path or live secret by a release-hygiene gate (`scripts/check_release_hygiene.py`, wired into CI and a pre-push hook).
+**Network surface of the open-source build.** A frozen developer build carries no `OFFICIAL` marker, so it resolves to BYOK and never contacts Linguatide services: registration, login, verification, quota, server session-key fetch, usage heartbeat, and telemetry are bypassed or hard-gated to local mock responses. Translation uses the Gemini Live WebSocket opened by your own key. On first use, optional local features can also download hash-verified model files from the `k2-fsa/sherpa-onnx` GitHub releases: the speaker-label model (~27 MB) and a local TTS voice (~60 MB per language). Those downloads contain no session audio or transcript data and are skipped when the assets are already bundled or cached. There is no in-app auto-updater (the official app updates through the Microsoft Store). The public repo is kept free of any closed-core path or live secret by a release-hygiene gate (`scripts/check_release_hygiene.py`, wired into CI and a pre-push hook).
 
 ---
 
@@ -121,18 +121,18 @@ The two directions have different requirements:
 2. Unzip → right-click `VBCABLE_Setup_x64.exe` → **Run as administrator** → **Install Driver** → **reboot**.
 3. Two devices appear: **CABLE Input** (playback) and **CABLE Output** (recording).
 
-### 2. Configure Voxis
+### 2. Configure Linguatide
 - Set the languages in the panel: **I hear: Turkish**, **To others: English**.
-- Settings → **Output device**: your real headphones · **Microphone**: your real mic — the one you speak into; Voxis listens here.
-- **The virtual cable is auto-detected.** On launch Voxis finds an installed cable (VB-CABLE / VB-Audio / VoiceMeeter) and wires the meeting routing itself — no `config.json` editing.
+- Settings → **Output device**: your real headphones · **Microphone**: your real mic — the one you speak into; Linguatide listens here.
+- **The virtual cable is auto-detected.** On launch Linguatide finds an installed cable (VB-CABLE / VB-Audio / VoiceMeeter) and wires the meeting routing itself — no `config.json` editing.
 
 ### 3. Configure the meeting app (Teams / Zoom / Meet)
-- Set the **microphone** to **"CABLE Output (VB-Audio Virtual Cable)"** — the *recording* side of the cable (`CABLE Output`, **not** `CABLE Input`). This is the meeting app's mic, not the real mic you picked in Voxis: Voxis writes your translated English into the cable and the meeting app reads it back from here.
-- If more than one virtual cable is installed (e.g. VB-Audio Point, VoiceMeeter), pick the **VB-Audio Virtual Cable** pair — that is what Voxis auto-wires by default.
+- Set the **microphone** to **"CABLE Output (VB-Audio Virtual Cable)"** — the *recording* side of the cable (`CABLE Output`, **not** `CABLE Input`). This is the meeting app's mic, not the real mic you picked in Linguatide: Linguatide writes your translated English into the cable and the meeting app reads it back from here.
+- If more than one virtual cable is installed (e.g. VB-Audio Point, VoiceMeeter), pick the **VB-Audio Virtual Cable** pair — that is what Linguatide auto-wires by default.
 - Leave speaker/output as your own headphones.
 
 ### 4. Use it
-Start Voxis → **Meeting** mode (`Ctrl+Alt+2`). Speak Turkish → it goes out as English; they speak English → you hear Turkish.
+Start Linguatide → **Meeting** mode (`Ctrl+Alt+2`). Speak Turkish → it goes out as English; they speak English → you hear Turkish.
 
 ---
 
@@ -140,7 +140,7 @@ Start Voxis → **Meeting** mode (`Ctrl+Alt+2`). Speak Turkish → it goes out a
 
 The end-to-end delay is roughly **the sentence length plus a few seconds** — that lag is the translation model's designed *ear-voice span* (it waits for enough context to translate correctly, exactly as a human interpreter does) and is **not tunable from the client**. There is no Google-side "go faster" setting, and this is the latest/only translate model.
 
-What Voxis *does* optimize on the client side: it feeds the model a continuous stream (the model's documented native setup — no client-side endpointing config is sent), warms the connection before capture so the first sentence skips the cold handshake, disables WebSocket compression, keeps a small drop-oldest input buffer, and runs VAD on the CPU. These trim the controllable edges — not the model's core lag.
+What Linguatide *does* optimize on the client side: it feeds the model a continuous stream (the model's documented native setup — no client-side endpointing config is sent), warms the connection before capture so the first sentence skips the cold handshake, disables WebSocket compression, keeps a small drop-oldest input buffer, and runs VAD on the CPU. These trim the controllable edges — not the model's core lag.
 
 ---
 
@@ -224,4 +224,4 @@ For architecture deep-dives, latency benchmark comparisons, and system audio cap
 - **Issues:** [GitHub Issues](https://github.com/DavutAkca/voxislive/issues)
 - **Commercial inquiries:** <https://voxislive.com/licensing>
 
-*Voxis Live — real-time, simultaneous voice translation.*
+*Linguatide Live — real-time, simultaneous voice translation.*

@@ -1,4 +1,4 @@
-/// Public surface of the Voxis client network layer.
+/// Public surface of the Linguatide client network layer.
 ///
 /// Import this single barrel to consume the auth/quota API:
 /// `import 'package:voxis_client/voxis_client.dart';` then reach the wired

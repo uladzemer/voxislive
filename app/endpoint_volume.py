@@ -1,9 +1,9 @@
 """Give the volume keys back to the user in vbcable mode.
 
-The bug this fixes: in vbcable mode Voxis makes CABLE Input the Windows default
+The bug this fixes: in vbcable mode Linguatide makes CABLE Input the Windows default
 render endpoint (pipeline._switch_defaults) so other apps play into the cable.
 From that moment the volume keys, the OSD slider and the mute key all act on the
-CABLE — not on the headphones. Meanwhile Voxis plays the mix (translation +
+CABLE — not on the headphones. Meanwhile Linguatide plays the mix (translation +
 ambient) straight to the headphones through its own stream, and WASAPI loopback
 captures the cable's mix BEFORE the endpoint volume is applied. Net effect: the
 user turns the volume down and *nothing changes* — they have lost control of

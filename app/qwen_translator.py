@@ -81,7 +81,7 @@ class QwenTranslator(BaseTranslator):
                  source_lang: str = "auto", clone: str = "off",
                  hotwords: dict | None = None, vad_silence_ms: int = 500,
                  workspace: str = QWEN_WORKSPACE):
-        # Qwen wants base ISO codes: Voxis's 79-language BCP-47 targets
+        # Qwen wants base ISO codes: Linguatide's 79-language BCP-47 targets
         # (pt-BR, zh-Hans, …) are normalized the same way the OpenAI router does,
         # so a regional variant can't bounce the session with InvalidParameter.
         from .config import _norm_lang  # noqa: PLC0415
@@ -102,7 +102,7 @@ class QwenTranslator(BaseTranslator):
         self._last_done_id = None
         # Duplicate-audio instrumentation (Ivo's "doubled audio" report). We do
         # NOT dedupe blind: the doubling may live in the user's capture/loopback
-        # chain rather than our stream — the Voxis-less control recording tells
+        # chain rather than our stream — the Linguatide-less control recording tells
         # us which. This log-only counter proves whether the SERVER emits
         # overlapping/cumulative audio deltas (the caption stream already does),
         # so the next field report is root-causable. Lifetime counter; the
@@ -119,7 +119,7 @@ class QwenTranslator(BaseTranslator):
         code (confirmed live, 2026-07-20): 'InvalidParameter: Language code
         auto is not recognized' — a HARD 400 on every single utterance, so
         standard-routed Qwen sessions (source_lang defaults to "auto", no UI
-        exposes it) never produced a source caption at all. Voxis is a
+        exposes it) never produced a source caption at all. Linguatide is a
         universal translator with no source-language picker, so the field is
         simply omitted when unset/"auto" and the model falls back to its own
         detection instead of being sent a value it rejects outright."""

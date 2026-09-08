@@ -1,4 +1,4 @@
-"""Headless benchmark runner: feed audio clips through the real Voxis translator
+"""Headless benchmark runner: feed audio clips through the real Linguatide translator
 and capture the translation text, the model's source transcription, and the
 onset->first-audio latency — then score.py turns those into BLEU/chrF/WER.
 
@@ -203,7 +203,7 @@ def run_clip(clip: dict, api_key: str, *, engine: str = "gemini",
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Run Voxis over a fixtures manifest and capture results.")
+    ap = argparse.ArgumentParser(description="Run Linguatide over a fixtures manifest and capture results.")
     ap.add_argument("manifest", help="JSONL of clips (id, audio, target_lang, reference, source_ref)")
     ap.add_argument("-o", "--out", default="results.jsonl", help="output results JSONL")
     ap.add_argument("--engine", default="gemini", choices=["gemini", "openai", "qwen"],

@@ -1,6 +1,6 @@
 # Changelog
 
-Notable changes to Voxis. Version bumps are tagged in commit messages
+Notable changes to Linguatide. Version bumps are tagged in commit messages
 (`vX.Y.Z: ...`); this file tracks contributions and fixes as they land.
 
 ## Unreleased
@@ -44,7 +44,7 @@ this contribution — [audio diagnostics fix](https://github.com/DavutAkca/voxis
 
 ### Added
 - An advanced, opt-in "allow multiple app instances" setting (Windows only,
-  off by default) for users who explicitly want more than one Voxis process
+  off by default) for users who explicitly want more than one Linguatide process
   running at once.
 - A `Quality` GitHub Actions workflow: the pytest suite and ruff run on every
   push and pull request against `main` (Python 3.11 and 3.13, Windows).

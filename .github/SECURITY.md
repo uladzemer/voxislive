@@ -14,13 +14,13 @@ When reporting, please include reproduction steps and the affected version.
 
 ## Design notes relevant to security
 
-Voxis is an open-source **BYOK (bring-your-own-key)** desktop app:
+Linguatide is an open-source **BYOK (bring-your-own-key)** desktop app:
 
 - Your Google Gemini API key is stored **encrypted at rest with Windows DPAPI**
   (`CryptProtectData`, `CURRENT_USER` scope) plus a per-install entropy secret,
   under `profiles/byok/`. It is never written to a plaintext `.env` and never
   leaves your machine except to open the Gemini Live WebSocket your key authorizes.
-- The open-source build never contacts Voxis services — no telemetry,
+- The open-source build never contacts Linguatide services — no telemetry,
   authentication, or usage reporting. Translation uses the Gemini Live session
   opened by the user's key. Optional speaker labeling and local TTS may download
   hash-verified model assets from `k2-fsa/sherpa-onnx` GitHub releases on first

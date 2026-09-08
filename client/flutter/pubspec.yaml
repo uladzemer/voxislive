@@ -1,7 +1,7 @@
 name: voxis_client
 # Network/auth layer. Public entry point: lib/voxis_client.dart (barrel);
 # graph wired by lib/di.dart (manual factory, no service-locator dependency).
-description: Voxis Live — Flutter client network layer
+description: Linguatide Live — Flutter client network layer
 version: 1.0.0+1
 
 environment:

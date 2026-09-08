@@ -1,7 +1,7 @@
-"""Voxis DSP / mix core — psychoacoustic processing of the translation (TTS)
+"""Linguatide DSP / mix core — psychoacoustic processing of the translation (TTS)
 output chain.
 
-Scope: in driverless session-ducking mode Voxis owns only its own TTS buffer
+Scope: in driverless session-ducking mode Linguatide owns only its own TTS buffer
 (the original ambient audio is reduced at the source by Windows and plays
 directly), so ambient EQ / delay cannot be applied there. The components below:
 

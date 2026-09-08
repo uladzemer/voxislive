@@ -408,7 +408,7 @@ class IncomingPipeline:
         self._preview_mute = False
         # A few seconds of the paid voice, kept so it can be replayed back-to-back
         # against the free voice AFTER the session — which is the only moment the
-        # user is reliably looking at Voxis rather than at what they came to watch.
+        # user is reliably looking at Linguatide rather than at what they came to watch.
         # Bounded and audible-only: silence would replay as a dead button.
         self._pro_ring: collections.deque = collections.deque()
         self._pro_ring_bytes = 0
@@ -1409,7 +1409,7 @@ class ModeController:
     def _dispatch_usage_reported(self):
         """Run the UI quota-refresh callback off the heartbeat thread."""
         threading.Thread(
-            target=self._safe_usage_reported, daemon=True, name="voxis-usage-cb"
+            target=self._safe_usage_reported, daemon=True, name="linguatide-usage-cb"
         ).start()
 
     def _safe_usage_reported(self):
@@ -1483,7 +1483,7 @@ class ModeController:
                     raise RuntimeError("previous heartbeat thread still running")
                 self._heartbeat_stop = threading.Event()
                 self._heartbeat_thread = threading.Thread(
-                    target=self._heartbeat_loop, daemon=True, name="voxis-heartbeat"
+                    target=self._heartbeat_loop, daemon=True, name="linguatide-heartbeat"
                 )
                 self._heartbeat_thread.start()
                 try:
@@ -1560,7 +1560,7 @@ class ModeController:
     def _start_volume_mirror(self):
         """vbcable only: the session has just made the CABLE the default endpoint,
         so the volume keys, the OSD and the mute key now act on the cable — not on
-        the headphones Voxis plays to. Mirror the cable's level onto our output so
+        the headphones Linguatide plays to. Mirror the cable's level onto our output so
         the user's own volume control reaches what they actually hear.
 
         Driverless never needs this: there the default endpoint IS our output
@@ -1647,7 +1647,7 @@ class ModeController:
 
         # Keep the last seconds of paid voice before the pipelines are dropped:
         # the A/B card is offered AFTER the session, when the user is finally
-        # looking at Voxis instead of at what they came to watch.
+        # looking at Linguatide instead of at what they came to watch.
         inc = self.incoming()
         if inc is not None:
             try:

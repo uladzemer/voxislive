@@ -1,4 +1,4 @@
-"""Offline quality scorer for Voxis translation runs.
+"""Offline quality scorer for Linguatide translation runs.
 
 Reads a JSONL of per-utterance records produced by run_session.py and reports:
   * BLEU  (sacrebleu, 13a tok)   — translation adequacy/fluency vs a reference
@@ -16,9 +16,9 @@ Record schema (one JSON object per line):
     "id": "fleurs_tr_0001",
     "target_lang": "en",
     "reference":   "<ground-truth translation in target language>",
-    "hypothesis":  "<Voxis translation = on_text('out') text>",
+    "hypothesis":  "<Linguatide translation = on_text('out') text>",
     "source_ref":  "<optional: ground-truth source transcript>",
-    "source_heard":"<optional: Voxis input transcription = on_text('in') text>",
+    "source_heard":"<optional: Linguatide input transcription = on_text('in') text>",
     "latency_s":   1.42
   }
 reference + hypothesis drive BLEU/chrF; source_ref + source_heard drive WER;
@@ -84,7 +84,7 @@ def score(records: list[dict]) -> dict:
 
 
 def _print_report(res: dict, label: str) -> None:
-    print(f"\n=== Voxis quality report: {label} ===")
+    print(f"\n=== Linguatide quality report: {label} ===")
     if "bleu" in res:
         print(f"  Translation (n={res['n_translation']}):  BLEU {res['bleu']}   chrF {res['chrf']}"
               f"   <- chrF is the trustworthy one for Turkish")
@@ -140,7 +140,7 @@ _SELFTEST = [
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Score Voxis translation runs (BLEU/chrF/WER/latency).")
+    ap = argparse.ArgumentParser(description="Score Linguatide translation runs (BLEU/chrF/WER/latency).")
     ap.add_argument("results", nargs="?", help="JSONL of run records (omit with --selftest)")
     ap.add_argument("--selftest", action="store_true", help="run a built-in example and exit")
     ap.add_argument("--json", action="store_true", help="emit the raw metrics as JSON too")

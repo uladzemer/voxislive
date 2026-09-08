@@ -1,4 +1,4 @@
-# Contributing to Voxis
+# Contributing to Linguatide
 
 Thanks for your interest — contributions are welcome.
 

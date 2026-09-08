@@ -1,4 +1,4 @@
-# Voxis translation benchmark harness
+# Linguatide translation benchmark harness
 
 Measures translation/recognition quality and latency so a preview-model regression
 (or a backend swap) is caught with a number instead of a vibe. Two steps:
@@ -41,7 +41,7 @@ Where to get real fixtures (audio + transcript + reference translation, many lan
 
 - **FLEURS** (`google/fleurs` on HuggingFace) — 102 languages, read speech, has transcripts; pair with a reference translation set.
 - **CoVoST 2** — speech-to-text translation, 21→en and en→15, has source transcript + target translation.
-- **CVSS** — speech-to-**speech** translation corpus (closest to what Voxis does).
+- **CVSS** — speech-to-**speech** translation corpus (closest to what Linguatide does).
 
 Start small: 20–50 clips per language pair is enough to track regressions. Keep the set fixed so numbers are comparable across runs; commit the manifest, not the audio.
 

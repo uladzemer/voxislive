@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Voxis Release Automation
+Linguatide Release Automation
 Kullanim: python release.py
 
 Dagitim Microsoft Store-only: guncellemeler Store tarafindan dagitilir, bu yuzden
@@ -398,7 +398,7 @@ def main():
 
     # ── Sonuc ─────────────────────────────────────────────────────────────────
     section("TAMAMLANDI")
-    print(f"\n  {GN}{BD}Voxis {version} hazir!{R}\n")
+    print(f"\n  {GN}{BD}Linguatide {version} hazir!{R}\n")
 
     for label, val in results.items():
         if val == "OK":

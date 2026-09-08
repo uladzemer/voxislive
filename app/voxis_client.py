@@ -1,4 +1,4 @@
-"""HTTP client for the Voxis auth-core service.
+"""HTTP client for the Linguatide auth-core service.
 
 Used by the Python audio engine and the webui bridge:
     * Register      → POST /auth/register
@@ -40,7 +40,7 @@ _ENV_PATH: str = user_path(".env")
 _JWT_PATH: str = user_path("jwt.dat")
 _BASE_URL: str = os.getenv("VOXIS_API_URL", "https://voxislive.com")
 _TIMEOUT: int  = 10
-# DPAPI entropy: ties the wrapped token to this Voxis client at rest.
+# DPAPI entropy: ties the wrapped token to this Linguatide client at rest.
 _JWT_ENTROPY: bytes = b"voxis-jwt-v1"
 
 # One shared HTTP session: connection keep-alive means the 6-second usage
@@ -719,7 +719,7 @@ def report_usage_async(session_id: str, delta_minutes: float, source: str,
     threading.Thread(
         target=_run,
         daemon=True,
-        name="voxis-usage-report",
+        name="linguatide-usage-report",
     ).start()
 
 
@@ -770,7 +770,7 @@ def report_event_async(event: str, session_id: Optional[str] = None, meta: Optio
         return
     threading.Thread(
         target=report_event, args=(event, session_id, meta),
-        daemon=True, name="voxis-event",
+        daemon=True, name="linguatide-event",
     ).start()
 
 
@@ -807,7 +807,7 @@ def report_app_opened_async() -> None:
     blocking WMI queries, so it must never touch the UI thread. No-op on OSS."""
     if not IS_OFFICIAL_RELEASE:
         return
-    threading.Thread(target=report_app_opened, daemon=True, name="voxis-open").start()
+    threading.Thread(target=report_app_opened, daemon=True, name="linguatide-open").start()
 
 
 def send_report(payload: dict) -> dict:

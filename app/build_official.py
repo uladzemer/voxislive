@@ -285,7 +285,7 @@ def main():
         if not target_dist_dir.exists():
             raise FileNotFoundError(f"Compilation output directory does not exist: {target_dist_dir}")
 
-        # Strip onnxruntime's DirectML provider from the bundle. Voxis forces
+        # Strip onnxruntime's DirectML provider from the bundle. Linguatide forces
         # CPUExecutionProvider in vad.py; DirectML.dll is never loaded but adds
         # ~18 MB to the installer. Safe to remove unconditionally.
         directml = target_dist_dir / "_internal" / "onnxruntime" / "capi" / "DirectML.dll"

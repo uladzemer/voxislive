@@ -26,7 +26,7 @@ def main() -> int:
     ap.add_argument("--n", type=int, default=8, help="number of matched clips")
     ap.add_argument("--src", default="tr_tr", help="FLEURS source config (audio side)")
     ap.add_argument("--tgt", default="en_us", help="FLEURS target config (reference translation)")
-    ap.add_argument("--tgt-lang", default="en", help="Voxis target_language code for the manifest")
+    ap.add_argument("--tgt-lang", default="en", help="Linguatide target_language code for the manifest")
     ap.add_argument("--scan", type=int, default=400, help="max target rows to scan for ids")
     args = ap.parse_args()
 

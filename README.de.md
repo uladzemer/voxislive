@@ -1,4 +1,4 @@
-# Voxis Live
+# Linguatide Live
 
 **[English](README.md)** | **[Türkçe](README.tr.md)** | **[Deutsch]**
 
@@ -9,11 +9,11 @@
 
 > Echtzeit-Sprachübersetzung für Windows — übersetze jedes Video, Spiel oder Meeting und höre es live in deiner eigenen Sprache.
 >
-> Marke: **Voxis** · Website: **[voxislive.com](https://voxislive.com)**
+> Marke: **Linguatide** · Website: **[voxislive.com](https://voxislive.com)**
 
 <p align="center">
-  <img src="docs/images/screenshot-video-mode.png" width="49%" alt="Voxis übersetzt ein Video live — Original- und übersetzte Untertitel nebeneinander, 2,8 s zurück">
-  <img src="docs/images/screenshot-meeting-mode.png" width="49%" alt="Voxis im zweiseitigen Meeting-Modus übersetzt live ein Englisch-Japanisch-Gespräch">
+  <img src="docs/images/screenshot-video-mode.png" width="49%" alt="Linguatide übersetzt ein Video live — Original- und übersetzte Untertitel nebeneinander, 2,8 s zurück">
+  <img src="docs/images/screenshot-meeting-mode.png" width="49%" alt="Linguatide im zweiseitigen Meeting-Modus übersetzt live ein Englisch-Japanisch-Gespräch">
 </p>
 
 **📖 Anleitung:** [Entwickler / BYOK-Setup](docs/INSTALL_BYOK.md) — die Endnutzer-App wird über den **Microsoft Store** ausgeliefert; Setup-Doku unter [voxislive.com](https://voxislive.com).
@@ -25,9 +25,9 @@
 
 ## Überblick
 
-Browser-Tab-Dubber können nur Audio übersetzen, das in einem einzigen Chrome-Tab läuft. Voxis liest **Windows-Systemaudio direkt aus** — native Spiele, Desktop-Zoom/Teams/Discord-Anrufe, jeder lokale Videoplayer — und funktioniert damit bei allem, was dein PC abspielt, nicht nur bei dem, was in einem Browser-Tab offen ist.
+Browser-Tab-Dubber können nur Audio übersetzen, das in einem einzigen Chrome-Tab läuft. Linguatide liest **Windows-Systemaudio direkt aus** — native Spiele, Desktop-Zoom/Teams/Discord-Anrufe, jeder lokale Videoplayer — und funktioniert damit bei allem, was dein PC abspielt, nicht nur bei dem, was in einem Browser-Tab offen ist.
 
-Voxis erfasst dein Windows-Systemaudio (ein Video, ein Spiel, die Gegenseite eines Anrufs), streamt es an Googles Übersetzungsmodell **Gemini Live** und spielt eine gesprochene Übersetzung in deiner Zielsprache ab — noch während gesprochen wird.
+Linguatide erfasst dein Windows-Systemaudio (ein Video, ein Spiel, die Gegenseite eines Anrufs), streamt es an Googles Übersetzungsmodell **Gemini Live** und spielt eine gesprochene Übersetzung in deiner Zielsprache ab — noch während gesprochen wird.
 
 Es verwendet `gemini-3.5-live-translate-preview`, ein Modell für **native simultane Sprache-zu-Sprache-Übersetzung**: Es übersetzt fortlaufend, während die sprechende Person redet, und balanciert dabei selbstständig Qualität gegen Synchronität aus, indem es einige Sekunden zurückbleibt (so wie es auch ein menschlicher Simultandolmetscher tut). Es gibt keine separate Kette aus Sprache-zu-Text → Übersetzung → Text-zu-Sprache; Audio geht hinein, übersetztes Audio kommt heraus.
 
@@ -49,7 +49,7 @@ Windows audio ──► Capture ──► Silero VAD gate ──► Gemini Live 
 ```
 
 - **Capture** — zwei Pfade:
-  - *Treiberlos* (Standard, keine Installation): WASAPI-Process-Exclude-Loopback (Windows 10 2004+) liest den Systemmix und schließt die eigene Ausgabe von Voxis aus, sodass Voxis niemals seine eigene Stimme erneut übersetzt. Andere Apps werden direkt an der Quelle über die Windows-Sitzungslautstärke-API abgesenkt.
+  - *Treiberlos* (Standard, keine Installation): WASAPI-Process-Exclude-Loopback (Windows 10 2004+) liest den Systemmix und schließt die eigene Ausgabe von Linguatide aus, sodass Linguatide niemals seine eigene Stimme erneut übersetzt. Andere Apps werden direkt an der Quelle über die Windows-Sitzungslautstärke-API abgesenkt.
   - *VB-CABLE*: Das Audio wird vor den Lautsprechern abgegriffen, sodass die Engine echtes DSP anwenden kann — eine M/S-Mitten-Unterdrückung senkt den ursprünglichen Dialog ab, während die Stereo-Musik erhalten bleibt, und eine fraktionale Verzögerungsleitung richtet das Original per RTT auf die Übersetzung aus.
 - **VAD gate** — Silero VAD v5 (ONNX, CPU) filtert Musik/Rauschen heraus, sodass nur Sprache die Cloud erreicht.
 - **Übersetzung** — ein `LiveTranslator`-Thread hält eine Gemini-Live-WebSocket-Sitzung und streamt 16-kHz-PCM hinein und 24-kHz-übersetztes Audio heraus.
@@ -87,7 +87,7 @@ Liste deine Audiogeräte jederzeit mit `python -m app.audio_io` auf.
 
 ## Build-Varianten — `IS_OFFICIAL_RELEASE`
 
-Voxis wird in zwei Varianten ausgeliefert, die zur Build-Zeit über `IS_OFFICIAL_RELEASE` ausgewählt werden (Umgebungsvariable `VOXIS_OFFICIAL_RELEASE=1/0`, Standard `False`).
+Linguatide wird in zwei Varianten ausgeliefert, die zur Build-Zeit über `IS_OFFICIAL_RELEASE` ausgewählt werden (Umgebungsvariable `VOXIS_OFFICIAL_RELEASE=1/0`, Standard `False`).
 
 | | Offizielle SaaS-`.exe` (`True`) | Open Source / Entwickler (`False`) |
 | --- | --- | --- |
@@ -99,7 +99,7 @@ Voxis wird in zwei Varianten ausgeliefert, die zur Build-Zeit über `IS_OFFICIAL
 
 `start.bat` setzt `VOXIS_OFFICIAL_RELEASE` nicht, sodass ein Start aus dem Quellcode standardmäßig den BYOK-/Entwickler-Pfad verwendet (dein eigener Schlüssel — kein Server, keine Authentifizierung). Die offizielle SaaS-`.exe` wird separat von `release.py` erzeugt, dessen Build-Schritt den `OFFICIAL`-Marker in das eingefrorene Bundle schreibt.
 
-**Netzwerk-Oberfläche des Open-Source-Builds.** Ein eingefrorener (frozen) Entwickler-Build trägt keinen `OFFICIAL`-Marker, fällt daher auf BYOK zurück und kontaktiert keine Voxis-Dienste: Registrierung, Anmeldung, Verifizierung, Kontingent, serverseitiger Sitzungsschlüssel, Nutzungs-Heartbeat und Telemetrie sind deaktiviert oder fest auf lokale Mock-Antworten verdrahtet. Die Übersetzung nutzt den Gemini-Live-WebSocket, den dein eigener Schlüssel öffnet. Optionale lokale Funktionen können bei der ersten Nutzung außerdem hash-verifizierte Modelldateien aus den GitHub-Releases von `k2-fsa/sherpa-onnx` laden: das Sprecherkennungsmodell (~27 MB) und eine lokale TTS-Stimme (~60 MB pro Sprache). Diese Downloads enthalten weder Sitzungsaudio noch Transkriptdaten und entfallen, wenn die Dateien bereits gebündelt oder zwischengespeichert sind. Es gibt keinen In-App-Auto-Updater (die offizielle App aktualisiert sich über den Microsoft Store). Das öffentliche Repository wird durch ein Release-Hygiene-Gate (`scripts/check_release_hygiene.py`, in CI und einen Pre-Push-Hook eingebunden) frei von Closed-Core-Pfaden und Live-Secrets gehalten.
+**Netzwerk-Oberfläche des Open-Source-Builds.** Ein eingefrorener (frozen) Entwickler-Build trägt keinen `OFFICIAL`-Marker, fällt daher auf BYOK zurück und kontaktiert keine Linguatide-Dienste: Registrierung, Anmeldung, Verifizierung, Kontingent, serverseitiger Sitzungsschlüssel, Nutzungs-Heartbeat und Telemetrie sind deaktiviert oder fest auf lokale Mock-Antworten verdrahtet. Die Übersetzung nutzt den Gemini-Live-WebSocket, den dein eigener Schlüssel öffnet. Optionale lokale Funktionen können bei der ersten Nutzung außerdem hash-verifizierte Modelldateien aus den GitHub-Releases von `k2-fsa/sherpa-onnx` laden: das Sprecherkennungsmodell (~27 MB) und eine lokale TTS-Stimme (~60 MB pro Sprache). Diese Downloads enthalten weder Sitzungsaudio noch Transkriptdaten und entfallen, wenn die Dateien bereits gebündelt oder zwischengespeichert sind. Es gibt keinen In-App-Auto-Updater (die offizielle App aktualisiert sich über den Microsoft Store). Das öffentliche Repository wird durch ein Release-Hygiene-Gate (`scripts/check_release_hygiene.py`, in CI und einen Pre-Push-Hook eingebunden) frei von Closed-Core-Pfaden und Live-Secrets gehalten.
 
 ---
 
@@ -121,18 +121,18 @@ Die beiden Richtungen haben unterschiedliche Anforderungen:
 2. Entpacken → Rechtsklick auf `VBCABLE_Setup_x64.exe` → **Als Administrator ausführen** → **Install Driver** → **Neustart**.
 3. Es erscheinen zwei Geräte: **CABLE Input** (Wiedergabe) und **CABLE Output** (Aufnahme).
 
-### 2. Voxis konfigurieren
+### 2. Linguatide konfigurieren
 - Stelle die Sprachen im Panel ein: **Ich höre: Türkisch**, **Für andere: Englisch**.
-- Einstellungen → **Ausgabegerät**: deine echten Kopfhörer · **Mikrofon**: dein echtes Mikrofon — das, in das du sprichst; Voxis hört hier zu.
-- **Das virtuelle Kabel wird automatisch erkannt.** Beim Start findet Voxis ein installiertes Kabel (VB-CABLE / VB-Audio / VoiceMeeter) und richtet das Meeting-Routing selbst ein — kein Bearbeiten von `config.json`.
+- Einstellungen → **Ausgabegerät**: deine echten Kopfhörer · **Mikrofon**: dein echtes Mikrofon — das, in das du sprichst; Linguatide hört hier zu.
+- **Das virtuelle Kabel wird automatisch erkannt.** Beim Start findet Linguatide ein installiertes Kabel (VB-CABLE / VB-Audio / VoiceMeeter) und richtet das Meeting-Routing selbst ein — kein Bearbeiten von `config.json`.
 
 ### 3. Die Meeting-App konfigurieren (Teams / Zoom / Meet)
-- Stelle das **Mikrofon** auf **„CABLE Output (VB-Audio Virtual Cable)"** ein — die *Aufnahme*-Seite des Kabels (`CABLE Output`, **nicht** `CABLE Input`). Das ist das Mikrofon der Meeting-App, nicht das in Voxis gewählte echte Mikrofon: Voxis schreibt dein übersetztes Englisch in das Kabel, und die Meeting-App liest es hier zurück.
-- Wenn mehrere virtuelle Kabel installiert sind (z. B. VB-Audio Point, VoiceMeeter), wähle das Paar **VB-Audio Virtual Cable** — das verdrahtet Voxis standardmäßig automatisch.
+- Stelle das **Mikrofon** auf **„CABLE Output (VB-Audio Virtual Cable)"** ein — die *Aufnahme*-Seite des Kabels (`CABLE Output`, **nicht** `CABLE Input`). Das ist das Mikrofon der Meeting-App, nicht das in Linguatide gewählte echte Mikrofon: Linguatide schreibt dein übersetztes Englisch in das Kabel, und die Meeting-App liest es hier zurück.
+- Wenn mehrere virtuelle Kabel installiert sind (z. B. VB-Audio Point, VoiceMeeter), wähle das Paar **VB-Audio Virtual Cable** — das verdrahtet Linguatide standardmäßig automatisch.
 - Belasse Lautsprecher/Ausgabe auf deinen eigenen Kopfhörern.
 
 ### 4. Verwenden
-Starte Voxis → **Meeting**-Modus (`Ctrl+Alt+2`). Sprich Türkisch → es geht als Englisch hinaus; sie sprechen Englisch → du hörst Türkisch.
+Starte Linguatide → **Meeting**-Modus (`Ctrl+Alt+2`). Sprich Türkisch → es geht als Englisch hinaus; sie sprechen Englisch → du hörst Türkisch.
 
 ---
 
@@ -140,7 +140,7 @@ Starte Voxis → **Meeting**-Modus (`Ctrl+Alt+2`). Sprich Türkisch → es geht 
 
 Die Ende-zu-Ende-Verzögerung beträgt ungefähr **die Satzlänge plus einige Sekunden** — diese Verzögerung ist die vom Übersetzungsmodell vorgesehene *Ear-Voice-Span* (es wartet auf genügend Kontext, um korrekt zu übersetzen, genau wie es ein menschlicher Dolmetscher tut) und ist **vom Client aus nicht einstellbar**. Es gibt keine „schneller"-Einstellung auf Google-Seite, und dies ist das neueste/einzige Übersetzungsmodell.
 
-Was Voxis auf der Client-Seite *tatsächlich* optimiert: Es füttert das Modell mit einem kontinuierlichen Stream (das dokumentierte native Setup des Modells — es wird keine clientseitige Endpoint-Konfiguration gesendet), wärmt die Verbindung vor der Erfassung vor, sodass der erste Satz den kalten Handshake überspringt, deaktiviert die WebSocket-Komprimierung, hält einen kleinen Eingabepuffer nach dem Drop-Oldest-Prinzip vor und führt VAD auf der CPU aus. Das trimmt die steuerbaren Ränder — nicht die grundlegende Verzögerung des Modells.
+Was Linguatide auf der Client-Seite *tatsächlich* optimiert: Es füttert das Modell mit einem kontinuierlichen Stream (das dokumentierte native Setup des Modells — es wird keine clientseitige Endpoint-Konfiguration gesendet), wärmt die Verbindung vor der Erfassung vor, sodass der erste Satz den kalten Handshake überspringt, deaktiviert die WebSocket-Komprimierung, hält einen kleinen Eingabepuffer nach dem Drop-Oldest-Prinzip vor und führt VAD auf der CPU aus. Das trimmt die steuerbaren Ränder — nicht die grundlegende Verzögerung des Modells.
 
 ---
 
@@ -218,4 +218,4 @@ Beiträge sind willkommen — indem du einen Pull Request öffnest, erklärst du
 - **Issues:** [GitHub Issues](https://github.com/DavutAkca/voxislive/issues)
 - **Kommerzielle Anfragen:** <https://voxislive.com/licensing>
 
-*Voxis Live — Echtzeit-Sprachübersetzung, simultan.*
+*Linguatide Live — Echtzeit-Sprachübersetzung, simultan.*

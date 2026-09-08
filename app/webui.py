@@ -166,7 +166,7 @@ class Bridge:
         # thread; one at a time, so a double click can't race two downloads.
         self._preview_lock = threading.Lock()
         self._preview_busy: bool = False
-        # The last line Voxis SPOKE, kept apart from self._lines because stop()
+        # The last line Linguatide SPOKE, kept apart from self._lines because stop()
         # clears those once the transcript is saved — and the A/B card is offered
         # precisely AFTER stop, when the user is finally looking at the window.
         # Without this the demo has nothing to replay at the one moment it runs.
@@ -741,7 +741,7 @@ class Bridge:
 
     # ---------- store ----------
     def open_store_page(self):
-        """Open the Voxis Microsoft Store listing in the Store app. Updates are
+        """Open the Linguatide Microsoft Store listing in the Store app. Updates are
         delivered by the Store itself; this is just a shortcut to the listing.
         No-op-safe: failures are swallowed so a missing Store app never raises."""
         url = "ms-windows-store://pdp/?productid=9P5Z0KVS58RS"
@@ -834,7 +834,7 @@ class Bridge:
     def _is_paid(self) -> bool:
         """True only for an official build with an active PAID license. Free
         tiers, unknown/unreachable quota, and the OSS build all return False, so
-        the 'Powered by Voxis' badge stays on (removing it is a paid perk)."""
+        the 'Powered by Linguatide' badge stays on (removing it is a paid perk)."""
         if not IS_OFFICIAL_RELEASE:
             return False
         q = self._last_quota
@@ -1354,7 +1354,7 @@ class Bridge:
         # safe; the normal path beats the timer and this never fires.
         self._close_watchdog = threading.Timer(20.0, _shutdown, args=(self,))
         self._close_watchdog.daemon = True
-        self._close_watchdog.name = "voxis-close-watchdog"
+        self._close_watchdog.name = "linguatide-close-watchdog"
         self._close_watchdog.start()
 
     def _destroy_overlay(self):
@@ -1457,11 +1457,11 @@ class Bridge:
                 self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.end_headers()
                 self.wfile.write(
-                    b"<!doctype html><meta charset=utf-8><title>Voxis</title>"
+                    b"<!doctype html><meta charset=utf-8><title>Linguatide</title>"
                     b"<body style=\"font-family:Segoe UI,system-ui,sans-serif;background:#050507;"
                     b"color:#fafafa;display:flex;min-height:100vh;align-items:center;justify-content:center\">"
                     b"<div style=\"text-align:center\"><h2>Signed in</h2>"
-                    b"<p style=\"color:#a1a1aa\">You can close this tab and return to Voxis.</p></div>")
+                    b"<p style=\"color:#a1a1aa\">You can close this tab and return to Linguatide.</p></div>")
                 if ok:
                     done.set()
 
@@ -1694,7 +1694,7 @@ class Bridge:
                 pass  # cold cache == old behavior
 
         threading.Thread(target=work, daemon=True,
-                         name="voxis-key-prefetch").start()
+                         name="linguatide-key-prefetch").start()
 
     def _pop_prefetched_key(self, target):
         """Single-use cache take — ephemeral tokens are not reused across
@@ -1974,7 +1974,7 @@ class Bridge:
             return t("err_device_config")
         return t("err_start_failed")
 
-    # A session earns the rating ask only if Voxis actually did the job: it
+    # A session earns the rating ask only if Linguatide actually did the job: it
     # produced translation, ran long enough to be more than a poke, and nothing
     # failed. Asking right after a crash is how an app collects one-star ratings.
     REVIEW_MIN_SECONDS = 120.0
@@ -2082,7 +2082,7 @@ class Bridge:
         """Play a demo clip wherever the user happens to be. During a session it
         borrows the live Player (and the paid voice stands down for the clip's
         length); afterwards it opens its own — the A/B card lives after the
-        session, because that is when the user is actually looking at Voxis."""
+        session, because that is when the user is actually looking at Linguatide."""
         from . import free_preview  # noqa: PLC0415
 
         secs = free_preview.duration_seconds(pcm)
@@ -2991,7 +2991,7 @@ window.addEventListener('pywebviewready',p);setTimeout(p,400);
 
 def _set_taskbar_icon(icon_path: str, title: str):
     """Sets an explicit AppUserModelID and updates the window icon so the
-    process is grouped under Voxis (not python.exe) in the taskbar.
+    process is grouped under Linguatide (not python.exe) in the taskbar.
 
     Windows-only (Win32 taskbar API). On other platforms window-app grouping is
     handled by the desktop entry (.desktop StartupWMClass), so this no-ops."""
@@ -3047,7 +3047,7 @@ def _shutdown(bridge, grace: float = 8.0):
             _log.debug("final session stop failed", exc_info=True)
 
     t = threading.Thread(target=_stop_session, daemon=True,
-                         name="voxis-final-cleanup")
+                         name="linguatide-final-cleanup")
     t.start()
     t.join(grace)  # final heartbeat + endpoint restore normally take <2 s
     try:

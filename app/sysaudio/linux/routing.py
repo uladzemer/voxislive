@@ -7,10 +7,10 @@ Shape:
                                                   │
                                                   ├─ .monitor ──► captured (16 kHz mono, Gemini)
                                                   └─ .monitor ──(ducked loopback)──► real hardware
-    Voxis's own TTS (Player) ─────────────────────────────────────────────────► real hardware (device=None, untouched)
+    Linguatide's own TTS (Player) ─────────────────────────────────────────────────► real hardware (device=None, untouched)
 
 Self-exclude is structural: capture only ever reads VoxisCapture's monitor,
-which sits upstream of the point where Voxis's own TTS enters the mix, so the
+which sits upstream of the point where Linguatide's own TTS enters the mix, so the
 TTS can never loop back into what gets translated.
 
 THE SYSTEM DEFAULT SINK IS NEVER CHANGED (load-bearing -- see history below).
@@ -351,7 +351,7 @@ class RoutingHandle:
         """Moves streams that must never sit on VoxisCapture back to the real
         sink: module-owned streams (the ambient loopback's own output --
         leaving it there feeds the monitor back into itself and nothing ever
-        reaches the speakers) and our own TTS stream (feedback: Voxis would
+        reaches the speakers) and our own TTS stream (feedback: Linguatide would
         translate its own voice). They land there via a past mis-move that
         pipewire-pulse's module-stream-restore remembered -- it re-targets a
         stream by name the moment it is created, before any sweep runs."""

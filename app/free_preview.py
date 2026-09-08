@@ -67,7 +67,7 @@ def duration_seconds(pcm: bytes) -> float:
 
 def play_standalone(cfg: dict, pcm: bytes) -> float:
     """Play a clip with no session running — the A/B card lives AFTER the session,
-    because that is the only moment the user is reliably looking at Voxis rather
+    because that is the only moment the user is reliably looking at Linguatide rather
     than at the film they came to watch.
 
     Opens a short-lived Player on the user's configured output device (the same

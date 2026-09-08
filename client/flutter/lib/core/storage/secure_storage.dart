@@ -29,7 +29,7 @@ class SecureStorage {
 
   Future<String?> readEmail() => _store.read(key: _kUserEmail);
 
-  /// Removes only Voxis-owned keys. Avoids deleteAll() so we never wipe secrets
+  /// Removes only Linguatide-owned keys. Avoids deleteAll() so we never wipe secrets
   /// other packages may store in the same keychain/keystore.
   Future<void> clearAll() async {
     await _store.delete(key: _kJwt);

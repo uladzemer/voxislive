@@ -1,8 +1,8 @@
-# Voxis — Developer / BYOK Setup
+# Linguatide — Developer / BYOK Setup
 
-> This guide is for the **open-source GitHub build**. You run Voxis from source and
+> This guide is for the **open-source GitHub build**. You run Linguatide from source and
 > supply your **own Google Gemini API key** (BYOK — Bring Your Own Key). No account,
-> no server, no telemetry — the developer build never contacts the Voxis backend.
+> no server, no telemetry — the developer build never contacts the Linguatide backend.
 >
 > Looking for the one-click installer with a membership? That is the official build
 > from **voxislive.com** — end-user install docs are published there.
@@ -37,7 +37,7 @@ The developer build (`IS_OFFICIAL_RELEASE = False`, the default) resolves the ke
 locally — it is **never** fetched from a server. The engine reads the key from the
 encrypted BYOK store; supply it through the app:
 
-**In the app (the supported path).** Launch Voxis, open **Settings → BYOK**, paste
+**In the app (the supported path).** Launch Linguatide, open **Settings → BYOK**, paste
 your Gemini key, and save. It is stored encrypted at rest with **Windows DPAPI**
 (CryptProtectData, CURRENT_USER scope — bound to your Windows account) plus a
 per-install entropy secret, as a `.enc` file in a local `developer` slot under

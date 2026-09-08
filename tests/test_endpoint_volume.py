@@ -1,7 +1,7 @@
 """The volume keys must reach what the user hears.
 
 In vbcable mode Windows' default endpoint is the cable, so the keys stop
-controlling the headphones Voxis plays to. The mirror copies that endpoint's
+controlling the headphones Linguatide plays to. The mirror copies that endpoint's
 level onto our output. Two things must hold: the mapping matches what Windows
 actually applies (dB, not slider position), and a failure can never leave the
 session silent.

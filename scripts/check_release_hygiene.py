@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Release hygiene gate for the public (open-source) Voxis repository.
+"""Release hygiene gate for the public (open-source) Linguatide repository.
 
 Purpose
 -------
@@ -309,7 +309,7 @@ def main() -> int:
     )
 
     scope = "staged files" if args.staged else f"{len(files)} tracked files"
-    print(f"Voxis release hygiene gate — scanned {scope}"
+    print(f"Linguatide release hygiene gate — scanned {scope}"
           + (" + git history" if args.history else ""))
 
     if not all_violations:

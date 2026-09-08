@@ -63,7 +63,7 @@ def test_user_can_allow_an_additional_instance(monkeypatch):
     assert main._acquire_single_instance(allow_multiple=True) is True
 
     # Keep the shared named-mutex handle alive. If the preference is later
-    # disabled, another launch will still detect every running Voxis process.
+    # disabled, another launch will still detect every running Linguatide process.
     assert main._INSTANCE_MUTEX == kernel.handle
     assert kernel.closed == []
     assert user.shown == []

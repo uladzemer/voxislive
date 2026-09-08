@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest an idea or improvement for Voxis
+description: Suggest an idea or improvement for Linguatide
 labels: ["enhancement"]
 body:
   - type: textarea

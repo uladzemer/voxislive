@@ -79,7 +79,7 @@ VOICES: dict[str, tuple[str, str]] = {
            "369448594e2e3ace75688aaa551a79ef6e09f5d0f0946d6b115cc6b8daf7a95d"),
     "pl": ("vits-piper-pl_PL-gosia-medium",
            "f22aeb41672b3fb71ff1003863c890e5d2a3632c123b7bc1cac9907119d6cb56"),
-    # Voxis offers pt, pt-BR and pt-PT as three targets. The regions get their
+    # Linguatide offers pt, pt-BR and pt-PT as three targets. The regions get their
     # own voice; bare "pt" follows the larger population rather than answering
     # an unqualified pick with a Lisbon accent.
     "pt": ("vits-piper-pt_BR-faber-medium",
@@ -102,7 +102,7 @@ VOICES: dict[str, tuple[str, str]] = {
            "7e0c703d8cd2577e669e1dcb95d1cf47b06a8abfdd08c50890508d69f6528c70"),
     "vi": ("vits-piper-vi_VN-vais1000-medium",
            "df1512ef3265609f147ae23726b8c8867c6d28e60acb9ffca3545e11783b809f"),
-    # One zh voice serves both Voxis targets: chaowen reads Traditional as well
+    # One zh voice serves both Linguatide targets: chaowen reads Traditional as well
     # as Simplified (verified). Not huayan, which sounds fine but grants
     # nothing — its card says "Unknown" and its dataset repo is now a 404.
     "zh": ("vits-piper-zh_CN-chaowen-medium",

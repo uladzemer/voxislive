@@ -216,7 +216,7 @@ class SpeakerTracker:
         self._pending_new: list[tuple[np.ndarray, float]] = []  # (emb, best_sim)
         self._pending_switch: tuple[int, int] | None = None     # (target, count)
         self._thread = threading.Thread(target=self._run, daemon=True,
-                                        name="voxis-speaker-id")
+                                        name="linguatide-speaker-id")
         self._thread.start()
 
     # ---- capture-thread side ----

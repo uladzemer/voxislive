@@ -78,7 +78,7 @@ def _dpapi_unprotect(data: bytes, entropy: bytes) -> bytes:
 
 def _entropy(user_id: str) -> bytes:
     # Per-install random secret + the slot identity: ties the blob to this install
-    # AND this Voxis account without relying on any public/guessable constant.
+    # AND this Linguatide account without relying on any public/guessable constant.
     return hashlib.sha256(install_secret() + user_id.encode()).digest()
 
 

@@ -27,12 +27,12 @@ _INSTANCE_MUTEX = None
 def _acquire_single_instance(allow_multiple: bool = False) -> bool:
     """Session-local instance guard, optionally relaxed by the user.
 
-    Two concurrent Voxis processes mean two loopback captures, dueling default-
+    Two concurrent Linguatide processes mean two loopback captures, dueling default-
     endpoint switches, config.json races and doubled usage heartbeats, so the
     safe default focuses the existing window and exits. When the explicit
     ``allow_multiple`` setting is on, each process still keeps a handle to the
     shared mutex: turning the setting back off then blocks future launches as
-    long as any Voxis process remains alive.
+    long as any Linguatide process remains alive.
 
     Fail-open: any unexpected error allows startup (a working install must never
     be blocked by the guard itself).

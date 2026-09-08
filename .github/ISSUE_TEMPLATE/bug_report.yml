@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a problem with Voxis
+description: Report a problem with Linguatide
 labels: ["bug"]
 body:
   - type: markdown

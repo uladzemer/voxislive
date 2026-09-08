@@ -14,7 +14,7 @@ import subprocess
 from pathlib import Path
 
 HOOK = """#!/bin/sh
-# Voxis pre-push leak gate — auto-installed by scripts/install_hooks.py
+# Linguatide pre-push leak gate — auto-installed by scripts/install_hooks.py
 exec python scripts/check_release_hygiene.py
 """
 

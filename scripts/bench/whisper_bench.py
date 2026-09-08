@@ -1,6 +1,6 @@
 """Head-to-head baseline: run the SAME fixtures through faster-whisper (the engine
 class every Whisper-based OSS competitor — WhisperLive, Synthalingua, RTranslator,
-etc. — is built on) so score.py compares it to Voxis on identical audio + refs.
+etc. — is built on) so score.py compares it to Linguatide on identical audio + refs.
 
 Whisper's `translate` task is X->English, matching the tr->en fixtures. This is an
 OFFLINE/batch run, so latency is NOT a live-latency comparison (left null); the
